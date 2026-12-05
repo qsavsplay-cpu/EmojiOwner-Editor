@@ -1,0 +1,38 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>EmojiOwner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head><body>
+<header><span class="logo">EmojiOwner</span>
+<button id="bNew">новый</button><button id="bOpen">открыть файл</button><button id="bLink">пак по ссылке</button><button id="bTpl" class="pri">шаблоны</button><button id="bBan">баннер</button>
+<span class="sp"></span><button id="bTgs">скачать tgs</button><button id="bZip">zip пака</button><button id="bLogin">войти через telegram</button></header>
+<main><section>
+<div id="stageBox" class="grid"><div id="stage"></div><div id="drop">отпусти файлы сюда</div></div>
+<div class="row" style="justify-content:center">
+<button data-bg="dark">тёмный</button><button data-bg="light">светлый</button><button data-bg="grid" class="on">клетка</button>
+<button id="bPlay">⏯</button><button id="bUndo">↩ отменить</button></div>
+<div class="row" style="justify-content:center"><button id="bPrev">←</button><b id="cnt">0 / 0</b><button id="bNext">→</button><button id="bDel">удалить из пака</button></div>
+<small style="display:block;text-align:center">перетащи .tgs / .json или открой шаблон · доступ к редактору без подписки</small>
+</section><aside>
+<div class="card"><h3>части эмодзи</h3><div id="parts"></div></div>
+<div class="card"><h3>надпись</h3><textarea id="txt" rows="2" placeholder="текст (Enter — новая строка)">EmojiOwner</textarea><small id="tst"></small>
+<div class="row"><select id="font" style="width:auto"><option>montserrat</option></select>цвет<input type="color" id="tc" value="#ffffff">обводка<input type="color" id="sc" value="#000000"><input type="range" id="sw" min="0" max="20" value="0" style="width:70px"></div>
+<div class="row">размер<input type="range" id="sz" min="20" max="400" value="100" style="flex:1"><b id="szv">100%</b></div>
+<div class="row">сдвиг<select id="step" style="width:auto"><option>1</option><option>2</option><option selected>5</option><option>10</option><option>25</option></select>px
+<button data-mv="-1,0">←</button><button data-mv="0,-1">↑</button><button data-mv="0,1">↓</button><button data-mv="1,0">→</button><button id="mvr">сброс</button></div>
+<div class="row">x<input type="number" id="dx" value="0" style="width:76px">y<input type="number" id="dy" value="0" style="width:76px"></div>
+<div class="row"><button id="tRep" class="pri">заменить выделенное</button><button id="tAdd">добавить поверх</button><button id="tLogo">логотип вместо надписи</button><button id="tFind">найти надпись</button></div></div>
+<div class="card"><h3>все цвета</h3><div id="cols" class="row"></div><h3>варианты цветов</h3><div id="vars" class="row"></div></div>
+<div class="card"><h3>темы</h3><div id="themes" class="row"></div><button id="bSave">сохранить текущие цвета</button></div>
+<div class="card"><h3>проверка telegram</h3><div id="check"></div></div>
+</aside></main>
+<div class="modal" id="mTpl"><div class="box"><div class="row"><b style="flex:1;font-size:18px">шаблоны EmojiOwner</b><button data-close>✕</button></div><div id="tg"></div></div></div>
+<div class="modal" id="mTg"><div class="box" style="max-width:440px"><div class="row"><b style="flex:1;font-size:18px">вход через telegram</b><button data-close>✕</button></div>
+<div id="tgBody"></div></div></div>
+<div id="toast"></div><input type="file" id="file" multiple accept=".tgs,.json,.lottie" hidden>
+<script src="font.js"></script>
+<script src="templates.js"></script>
+<script src="app.js"></script>
+</body></html>
