@@ -24,12 +24,14 @@
 <div class="row">сдвиг<select id="step" style="width:auto"><option>1</option><option>2</option><option selected>5</option><option>10</option><option>25</option></select>px
 <button data-mv="-1,0">←</button><button data-mv="0,-1">↑</button><button data-mv="0,1">↓</button><button data-mv="1,0">→</button><button id="mvr">сброс</button></div>
 <div class="row">x<input type="number" id="dx" value="0" style="width:76px">y<input type="number" id="dy" value="0" style="width:76px"></div>
+<div class="row">перелив логотипа<select id="shine" style="width:auto"><option value="">нет</option><option value="pearl">перламутр</option><option value="gold">золото</option><option value="neon">неон</option><option value="ice">лёд</option><option value="rainbow">радуга</option></select></div>
+<div class="row">перелив контура<select id="shineO" style="width:auto"><option value="">нет</option><option value="pearl">перламутр</option><option value="gold">золото</option><option value="neon">неон</option><option value="ice">лёд</option><option value="rainbow">радуга</option></select></div>
 <div class="row"><button id="tRep" class="pri">заменить выделенное</button><button id="tAdd">добавить поверх</button><button id="tFind">найти надпись</button></div></div>
 <div class="card"><h3>все цвета</h3><div id="cols" class="row"></div><h3>варианты цветов</h3><div id="vars" class="row"></div></div>
 <div class="card"><h3>темы</h3><div id="themes" class="row"></div><button id="bSave">сохранить текущие цвета</button></div>
 <div class="card"><h3>проверка telegram</h3><div id="check"></div></div>
 </aside></main>
-<div class="modal" id="mTpl"><div class="box"><div class="row"><b style="flex:1;font-size:18px">шаблоны EmojiOwner</b><button data-close>✕</button></div><div class="row"><button data-tab="std" class="on">готовые</button><button data-tab="my">мои</button><span id="tUp" style="display:none"><button id="tUpB">загрузить json / tgs</button></span></div><div id="tg"></div></div></div>
+<div class="modal" id="mTpl"><div class="box"><div class="row"><b style="flex:1;font-size:18px">шаблоны EmojiOwner</b><button data-close>✕</button></div><div class="row"><button data-tab="new" class="on">новые</button><button data-tab="plain">Просто</button><button data-tab="std">классика</button><button data-tab="my">мои</button><span id="tUp" style="display:none"><button id="tUpB">загрузить json / tgs</button></span></div><div id="tg"></div></div></div>
 <div class="modal" id="mTg"><div class="box" style="max-width:440px"><div class="row"><b style="flex:1;font-size:18px">вход через telegram</b><button data-close>✕</button></div>
 <div id="tgBody"></div></div></div>
 <div class="modal" id="mAdm"><div class="box"><div class="row"><b style="flex:1;font-size:18px">админка</b><button data-close>✕</button></div><div id="admBody"></div></div></div>
