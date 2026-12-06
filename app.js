@@ -11,7 +11,7 @@ function push(){hist.push(JSON.stringify(anim));if(hist.length>12)hist.shift()}
 function mut(f){if(!anim)return toast('сначала открой шаблон или файл');push();f();show(anim)}
 function add(a,name){pack.push(a);cur=pack.length-1;hist=[];sel.clear();ST.s=100;ST.dx=ST.dy=0;syncST();anim=a;autoText();show(a)}
 function ui(){$('#bAdmin').style.display=ME&&ME.is_admin?'':'none';$('#cnt').textContent=(cur+1)+' / '+pack.length;partsUI();colsUI();checkUI();textStatus();
-$('#bLogin').textContent=USER?('@'+(USER.username||USER.first_name||USER.id)):'войти через telegram'}
+$('#bLogin').innerHTML=USER?'<span class=av>'+esc(String(USER.name||USER.username||'?')[0].toUpperCase())+'</span>'+esc(USER.username?'@'+USER.username:USER.name||USER.id):'войти через telegram'}
 const LT={0:'композиция',1:'фон',2:'картинка',3:'группа',4:'фигуры',5:'текст'};
 function layersIn(c){return c=='r'?anim.layers:((anim.assets.find(a=>a.id==c)||{}).layers||[])}
 function flat(){const o=[],seen=new Set();(function w(L,c,d){L.forEach((l,i)=>{o.push({l,c,i,d,k:c+'|'+i});if(l.ty==0&&l.refId&&!seen.has(l.refId)){seen.add(l.refId);const a=anim.assets.find(x=>x.id==l.refId);a&&a.layers&&w(a.layers,l.refId,d+1)}})})(anim.layers,'r',0);return o}
@@ -177,13 +177,39 @@ function logout(){USER=TOKEN=ME=null;ls('eo_user','');ls('eo_tok','');ui()}
 async function loadMe(){if(!TOKEN||!API)return;try{const r=await get('/me');if(r.ok){ME=r;USER=r.user;ls('eo_user',JSON.stringify(USER))}else if(r.error=='auth'||r.error=='banned'){logout();toast(r.error=='banned'?'доступ закрыт администратором':'сессия истекла, войди заново')}}catch(e){}ui()}
 const planTxt=m=>m.is_admin?'админ — без лимитов':m.plan=='sub'?'подписка до '+fmtD(m.sub_until):'бесплатный';
 const limTxt=m=>m.is_admin?'без лимитов':'паков за неделю: '+m.used_week+' / '+m.limits.packs+' · эмодзи в паке: до '+m.limits.emoji;
-$('#bLogin').onclick=async()=>{const m=$('#mTg'),b=$('#tgBody');m.classList.add('o');
-if(USER&&TOKEN){await loadMe();const me=ME;b.innerHTML=`<p>вы вошли как <b>${esc(USER.name||'')}</b> @${esc(USER.username||'—')}<br><small>id ${esc(USER.id)}</small></p>${me?`<p>план: <b>${esc(planTxt(me))}</b><br><small>${esc(limTxt(me))}</small></p>`:'<p><small>сервер недоступен</small></p>'}
-<div class=row><button id=tsend class=pri>отправить пак боту (${pack.length})</button>${me&&!me.is_admin?'<button id=tbuy>подписка 25 ⭐ / мес</button>':''}<button id=tout>выйти</button></div>`;
+const BOTN=()=>(window.EO_CONFIG&&EO_CONFIG.bot)||'EmojiOwnerPackBot';
+const tgApi=async(token,method,form)=>(await fetch('https://api.telegram.org/bot'+token+'/'+method,{method:'POST',body:form||new FormData()})).json();
+async function sendOwn(token,uid,title,files){ // свой бот: сайт говорит с Telegram напрямую, токен никуда больше не уходит
+const me=await tgApi(token,'getMe');if(!me.ok)throw new Error('токен не подошёл');
+const name='eo'+uid+'_'+Date.now().toString(36)+'_by_'+me.result.username,first=files.slice(0,50),f=new FormData(),mk=i=>JSON.stringify({sticker:'attach://f'+i,emoji_list:['\u2b50'],format:'animated'});
+first.forEach((u,i)=>f.append('f'+i,new Blob([u]),'e'+i+'.tgs'));f.append('user_id',uid);f.append('name',name);f.append('title',title.slice(0,64));f.append('sticker_type','custom_emoji');f.append('stickers','['+first.map((_,i)=>mk(i)).join(',')+']');
+let r=await tgApi(token,'createNewStickerSet',f);if(!r.ok)throw new Error(r.description||'не удалось создать пак');
+for(let i=50;i<files.length;i++){const g=new FormData();g.append('user_id',uid);g.append('name',name);g.append('f0',new Blob([files[i]]),'e.tgs');g.append('sticker',mk(0));r=await tgApi(token,'addStickerToSet',g);if(!r.ok)throw new Error(r.description||'не удалось добавить эмодзи')}
+const link='https://t.me/addemoji/'+name,m=new FormData();m.append('chat_id',uid);m.append('text','Твой пак готов: '+link);await tgApi(token,'sendMessage',m);return link}
+async function profile(m,b){await loadMe();const me=ME,mode=ls('eo_botmode')||'main',own=ls('eo_ownbot')||'';
+b.innerHTML=`<div class=row style="gap:12px"><span class=av style="width:46px;height:46px;font-size:20px">${esc(String(USER.name||USER.username||'?')[0].toUpperCase())}</span><div style="flex:1"><b>${esc(USER.name||'')}</b><br><small>@${esc(USER.username||'—')} · id ${esc(USER.id)}</small></div></div>
+${me?`<p>план: <b>${esc(planTxt(me))}</b><br><small>${esc(limTxt(me))}</small></p>`:'<p><small>сервер недоступен — проверь адрес в config.js</small></p>'}
+<h3>каким ботом создавать паки</h3>
+<label class=row><input type=radio name=bm value=main ${mode=='main'?'checked':''}> бот EmojiOwner (@${esc(BOTN())}), по подписке и лимитам</label>
+<label class=row><input type=radio name=bm value=own ${mode=='own'?'checked':''}> свой бот, без лимитов</label>
+<div id=ownbox style="display:${mode=='own'?'block':'none'}"><input type=password id=otok placeholder="токен от @BotFather" value="${esc(own)}" autocomplete=off><div class=row><button id=otest>проверить и сохранить</button><small id=ost></small></div><small>Токен хранится только в этом браузере и уходит только в Telegram. Открой своего бота и нажми /start, иначе он не сможет тебе написать.</small></div>
+<h3>пак</h3><input type=text id=ptitle value="EmojiOwner pack" maxlength=64>
+<div class=row><button id=tsend class=pri>создать пак (${pack.length}) и прислать ссылку в Telegram</button></div><div id=pres></div>
+<div class=row>${me&&!me.is_admin?'<button id=tbuy>подписка 25 ⭐ / мес</button>':''}<button id=tout>выйти</button></div>`;
+$$('[name=bm]').forEach(r=>r.onchange=()=>{ls('eo_botmode',r.value);$('#ownbox').style.display=r.value=='own'?'block':'none'});
+$('#otest').onclick=async()=>{const t=$('#otok').value.trim();try{const r=await tgApi(t,'getMe');if(!r.ok)throw 0;ls('eo_ownbot',t);$('#ost').textContent='✓ @'+r.result.username}catch(e){$('#ost').textContent='✗ токен не подошёл'}};
 $('#tout').onclick=()=>{logout();m.classList.remove('o')};
 if($('#tbuy'))$('#tbuy').onclick=async()=>{try{const r=await post('/buy',{});toast(r.ok?'заявка отправлена админу, он выдаст подписку после оплаты':r.error||'ошибка')}catch(e){toast('сервер недоступен')}};
-$('#tsend').onclick=async()=>{if(!pack.length)return toast('пак пуст');if(me&&me.limits.emoji&&pack.length>me.limits.emoji)return toast('в твоём плане максимум '+me.limits.emoji+' эмодзи в паке');
-try{const r=await post('/pack',{title:'EmojiOwner pack',files:pack.map(a=>b64(tgs(a)))});toast(r.ok?'ссылка на пак отправлена тебе в telegram':'ошибка: '+(r.error||'?'));loadMe()}catch(e){toast('сервер недоступен')}};return}
+$('#tsend').onclick=async()=>{if(!pack.length)return toast('пак пуст: открой шаблон');const btn=$('#tsend'),res=$('#pres'),title=$('#ptitle').value.trim()||'EmojiOwner pack',own=(ls('eo_botmode')=='own'),files=pack.map(a=>tgs(a));
+if(own&&!ls('eo_ownbot'))return toast('вставь токен своего бота и нажми «проверить»');
+if(!own&&me&&me.limits.emoji&&pack.length>me.limits.emoji)return toast('в твоём плане максимум '+me.limits.emoji+' эмодзи в паке');
+btn.disabled=true;btn.textContent='создаю…';res.textContent='';
+try{let link;if(own)link=await sendOwn(ls('eo_ownbot'),USER.id,title,files);else{const r=await post('/pack',{title,files:files.map(b64)});if(!r.ok)throw new Error(r.error||'ошибка');link=r.link}
+res.innerHTML='<p>✓ пак создан, ссылка отправлена тебе в Telegram:<br><a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(link)+'</a></p>';loadMe()}
+catch(e){res.innerHTML='<p style="color:var(--bad)">'+esc(e.message||'сервер недоступен')+'</p>'}
+btn.disabled=false;btn.textContent='создать пак ('+pack.length+') и прислать ссылку в Telegram'}}
+$('#bLogin').onclick=async()=>{const m=$('#mTg'),b=$('#tgBody');m.classList.add('o');
+if(USER&&TOKEN){profile(m,b);return}
 const code=rnd();b.innerHTML=`<p>1. открой бота <b id=bn>@${esc((window.EO_CONFIG&&EO_CONFIG.bot)||'EmojiOwnerPackBot')}</b><br>2. отправь ему:</p><div class=code>/start ${code}</div><p><small>ждём подтверждения…</small></p>
 <h3>адрес сервера (bot_server.py)</h3><input type=text id=api placeholder="https://example.com" value="${esc(API)}"><small>на странице-артефакте Claude сторонние запросы заблокированы. Размести сайт на GitHub Pages, там вход заработает. Без бота работает экспорт .tgs и zip.</small>`;
 $('#api').onchange=e=>{API=e.target.value.trim();ls('eo_api',API)};
